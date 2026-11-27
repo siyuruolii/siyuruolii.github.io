@@ -1,1 +1,105 @@
-{/* Giscus comments stub — implemented in Slice 4 */}
+---
+import { isGiscusConfigured } from '../lib/giscus';
+import { siteConfig } from '../site.config';
+
+const { giscus } = siteConfig;
+const enabled = isGiscusConfigured(giscus);
+---
+
+{
+  enabled && (
+    <section
+      aria-label="文章评论"
+      class="mt-12 border-t border-[var(--border)] pt-8"
+      data-pagefind-ignore
+    >
+      <div
+        data-giscus-mount
+        data-repo={giscus.repo}
+        data-repo-id={giscus.repoId}
+        data-category={giscus.category || 'Announcements'}
+        data-category-id={giscus.categoryId}
+        data-mapping={giscus.mapping}
+        data-lang={giscus.lang}
+      />
+    </section>
+  )
+}
+
+<script>
+  type WindowWithGiscusObserver = Window & {
+    __giscusThemeObserver?: MutationObserver;
+  };
+
+  function resolveGiscusTheme(): 'dark_dimmed' | 'light' {
+    return document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light';
+  }
+
+  function syncGiscusTheme(mount: HTMLElement): void {
+    const theme = resolveGiscusTheme();
+    const iframe = mount.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    if (iframe?.contentWindow) {
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme } } },
+        'https://giscus.app'
+      );
+      return;
+    }
+
+    const pendingScript = mount.querySelector<HTMLScriptElement>('script[data-theme]');
+    if (pendingScript) {
+      pendingScript.setAttribute('data-theme', theme);
+    }
+  }
+
+  function initGiscusComments(): void {
+    const mount = document.querySelector<HTMLElement>('[data-giscus-mount]');
+    if (!mount || mount.dataset.giscusLoaded === 'true') {
+      return;
+    }
+
+    const { repo, repoId, category, categoryId, mapping, lang } = mount.dataset;
+    if (!repo || !repoId || !categoryId) {
+      return;
+    }
+
+    mount.dataset.giscusLoaded = 'true';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', repo);
+    script.setAttribute('data-repo-id', repoId);
+    script.setAttribute('data-category', category || 'Announcements');
+    script.setAttribute('data-category-id', categoryId);
+    script.setAttribute('data-mapping', mapping || 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', resolveGiscusTheme());
+    script.setAttribute('data-lang', lang || 'zh-CN');
+
+    mount.appendChild(script);
+
+    const win = window as WindowWithGiscusObserver;
+    win.__giscusThemeObserver?.disconnect();
+
+    let prevTheme = resolveGiscusTheme();
+    const observer = new MutationObserver(() => {
+      const nextTheme = resolveGiscusTheme();
+      if (nextTheme === prevTheme) return;
+      prevTheme = nextTheme;
+      syncGiscusTheme(mount);
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    win.__giscusThemeObserver = observer;
+  }
+
+  initGiscusComments();
+</script>

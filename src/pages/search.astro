@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索全站文章与短记" noindex={true}>
+  <section class="space-y-6" data-pagefind-ignore>
+    <header class="space-y-2 border-b border-[var(--border)] pb-6">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">站内搜索</h1>
+      <p class="text-sm text-[var(--text-muted)]">
+        基于 Pagefind 静态索引检索全站文章与短记，支持中英文关键词。
+      </p>
+    </header>
+
+    <div
+      data-search-widget
+      data-search-mode="page"
+      class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+    >
+      <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+        <svg
+          class="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          data-search-input
+          aria-label="搜索全站文章与短记"
+          placeholder="输入关键词搜索文章、短记..."
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+          class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+        />
+      </div>
+
+      <div class="p-3">
+        <p
+          data-search-status
+          aria-live="polite"
+          class="px-2 py-3 text-sm text-[var(--text-muted)]"
+        >
+          输入关键词开始搜索（支持中英文）
+        </p>
+        <ul
+          data-search-results
+          role="listbox"
+          aria-label="搜索结果"
+          class="space-y-1"
+        ></ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
