@@ -1,1 +1,276 @@
-/* Prose typography enhancements — implemented in Slice 2 */
+/* Refined Chinese editorial prose typography, callouts, math & mermaid styles */
+
+.prose {
+  max-width: 68ch;
+  line-height: 1.75;
+  color: var(--text);
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-lead: var(--text-muted);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--text-muted);
+  --tw-prose-bullets: var(--text-muted);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--text-muted);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--text-muted);
+  --tw-prose-code: var(--text);
+  --tw-prose-pre-code: var(--text);
+  --tw-prose-pre-bg: var(--surface);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+.prose :is(p, ul, ol) {
+  margin-top: 1.25em;
+  margin-bottom: 1.25em;
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.prose h2 {
+  margin-top: 2.25em;
+  margin-bottom: 0.85em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose h3 {
+  margin-top: 1.75em;
+  margin-bottom: 0.65em;
+}
+
+.prose h4 {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.15s ease;
+}
+
+.prose a:hover {
+  color: var(--accent-hover);
+}
+
+.prose :not(pre) > code {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.15em 0.4em;
+  font-size: 0.875em;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+.prose blockquote {
+  font-style: normal;
+  border-inline-start: 3px solid var(--border);
+  padding-inline-start: 1em;
+  color: var(--text-muted);
+}
+
+.prose blockquote p::before,
+.prose blockquote p::after {
+  content: none;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.prose th,
+.prose td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-subtle);
+}
+
+.prose hr {
+  border-color: var(--border);
+  margin-block: 2.25em;
+}
+
+.prose img {
+  border-radius: 0.5rem;
+}
+
+.prose .expressive-code {
+  margin-block: 1.5rem;
+}
+
+/* KaTeX math blocks */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.5rem;
+  margin-block: 1.25rem;
+}
+
+/* Semantic Callouts */
+.prose .callout {
+  --callout-accent: #4f46e5;
+  --callout-bg: rgba(79, 70, 229, 0.06);
+  --callout-border: rgba(79, 70, 229, 0.22);
+  margin-block: 1.5rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--callout-border);
+  border-inline-start: 3px solid var(--callout-accent);
+  border-radius: 0.5rem;
+  background-color: var(--callout-bg);
+}
+
+.prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--callout-accent);
+}
+
+.prose .callout-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.prose .callout-body {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.prose .callout-body > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-note {
+  --callout-accent: #2563eb;
+  --callout-bg: rgba(37, 99, 235, 0.06);
+  --callout-border: rgba(37, 99, 235, 0.22);
+}
+
+.prose .callout-tip {
+  --callout-accent: #059669;
+  --callout-bg: rgba(5, 150, 105, 0.06);
+  --callout-border: rgba(5, 150, 105, 0.22);
+}
+
+.prose .callout-important {
+  --callout-accent: #7c3aed;
+  --callout-bg: rgba(124, 58, 237, 0.06);
+  --callout-border: rgba(124, 58, 237, 0.22);
+}
+
+.prose .callout-warning {
+  --callout-accent: #d97706;
+  --callout-bg: rgba(217, 119, 6, 0.07);
+  --callout-border: rgba(217, 119, 6, 0.24);
+}
+
+.prose .callout-caution {
+  --callout-accent: #dc2626;
+  --callout-bg: rgba(220, 38, 38, 0.06);
+  --callout-border: rgba(220, 38, 38, 0.22);
+}
+
+:root.dark .prose .callout-note {
+  --callout-accent: #60a5fa;
+  --callout-bg: rgba(96, 165, 250, 0.1);
+  --callout-border: rgba(96, 165, 250, 0.25);
+}
+
+:root.dark .prose .callout-tip {
+  --callout-accent: #34d399;
+  --callout-bg: rgba(52, 211, 153, 0.1);
+  --callout-border: rgba(52, 211, 153, 0.25);
+}
+
+:root.dark .prose .callout-important {
+  --callout-accent: #a78bfa;
+  --callout-bg: rgba(167, 139, 250, 0.1);
+  --callout-border: rgba(167, 139, 250, 0.25);
+}
+
+:root.dark .prose .callout-warning {
+  --callout-accent: #fbbf24;
+  --callout-bg: rgba(251, 191, 36, 0.1);
+  --callout-border: rgba(251, 191, 36, 0.25);
+}
+
+:root.dark .prose .callout-caution {
+  --callout-accent: #f87171;
+  --callout-bg: rgba(248, 113, 113, 0.1);
+  --callout-border: rgba(248, 113, 113, 0.25);
+}
+
+/* Mermaid diagrams */
+.prose .mermaid-block {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.prose .mermaid-block svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose .mermaid-block .mermaid-fallback {
+  margin: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.prose .mermaid-block .mermaid-error {
+  color: #dc2626;
+}
+
+:root.dark .prose .mermaid-block .mermaid-error {
+  color: #f87171;
+}

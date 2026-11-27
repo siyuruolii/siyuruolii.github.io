@@ -1,1 +1,79 @@
-{/* Mermaid client-side hydrator stub — implemented in Slice 2 */}
+<script>
+  const SELECTOR = '.mermaid-block[data-mermaid-source]';
+
+  type WindowWithMermaidObserver = Window & {
+    __mermaidThemeObserver?: MutationObserver;
+  };
+
+  function isDarkMode(): boolean {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function showFallback(container: HTMLElement, source: string): void {
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid-fallback mermaid-error';
+    pre.textContent = source;
+    container.dataset.mermaidError = 'true';
+    container.replaceChildren(pre);
+  }
+
+  let renderSequence = 0;
+
+  async function renderAllDiagrams(): Promise<void> {
+    const blocks = document.querySelectorAll<HTMLElement>(SELECTOR);
+    if (blocks.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: isDarkMode() ? 'dark' : 'neutral',
+    });
+
+    for (const block of blocks) {
+      const source = block.dataset.mermaidSource;
+      if (!source) continue;
+
+      const diagramId = `mermaid-diagram-${++renderSequence}`;
+      try {
+        const { svg, bindFunctions } = await mermaid.render(diagramId, source);
+        delete block.dataset.mermaidError;
+        block.innerHTML = svg;
+        bindFunctions?.(block);
+      } catch {
+        // Mermaid may leave an error SVG element in body on parse failure
+        document.getElementById(`d${diagramId}`)?.remove();
+        showFallback(block, source);
+      }
+    }
+  }
+
+  function initMermaidHydrator(): void {
+    if (document.querySelectorAll(SELECTOR).length === 0) {
+      return;
+    }
+
+    void renderAllDiagrams();
+
+    const win = window as WindowWithMermaidObserver;
+    if (!win.__mermaidThemeObserver) {
+      let prevDark = isDarkMode();
+      const observer = new MutationObserver(() => {
+        const nextDark = isDarkMode();
+        if (nextDark === prevDark) return;
+        prevDark = nextDark;
+        if (document.querySelectorAll(SELECTOR).length > 0) {
+          void renderAllDiagrams();
+        }
+      });
+
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+      win.__mermaidThemeObserver = observer;
+    }
+  }
+
+  initMermaidHydrator();
+</script>
