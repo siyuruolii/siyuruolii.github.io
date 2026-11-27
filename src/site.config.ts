@@ -36,7 +36,7 @@ export const siteConfig: SiteConfig = {
   description: '记录系统架构、前端工程、工具链与日常思考的技术博客与数字花园。',
   author: 'Lin',
   bio: '独立开发者与系统架构探索者。关注编译器、Web 工程化、极简设计与高效人机交互，在这里记录长文思考、短记碎片与开源项目。',
-  now: '正在构建基于 Astro 6 与静态工具链的极简内容出版系统，深入实践局部性原则、清晰模块边界与无依赖客户端增强。',
+  now: '正在构建基于 Astro 7 与静态工具链的极简内容出版系统，深入实践局部性原则、清晰模块边界与无依赖客户端增强。',
   siteUrl: 'https://example.com',
   nav: [
     { label: '首页', href: '/' },

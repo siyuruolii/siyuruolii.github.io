@@ -118,11 +118,11 @@ export function remarkCallout(): (tree: MdastRoot) => void {
       }
 
       const type = match[1].toLowerCase() as CalloutType;
-      const customTitlePart = (match[2] ?? '').trim();
+      const rawCustomTitlePart = match[2] ?? '';
       const restInFirstText = match[3];
       const hasNewlineInFirstText = restInFirstText !== undefined;
 
-      let customTitle = customTitlePart;
+      let customTitle = rawCustomTitlePart.trim();
       const remainingInlineNodes: typeof firstBlock.children = [];
 
       if (hasNewlineInFirstText) {
@@ -163,7 +163,7 @@ export function remarkCallout(): (tree: MdastRoot) => void {
         }
 
         if (extraTitleParts.length > 0) {
-          customTitle = [customTitlePart, ...extraTitleParts].join('').trim();
+          customTitle = [rawCustomTitlePart, ...extraTitleParts].join('').trim();
         }
       }
 

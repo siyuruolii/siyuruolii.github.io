@@ -244,4 +244,18 @@ describe('markdown pipeline exports', () => {
     expect(code).toContain('<strong>Markdown</strong>');
     expect(code).toContain('katex');
   });
+
+  it('preserves whitespace before inline emphasis in callout custom titles', async () => {
+    const processor = await createMarkdownProcessor({
+      remarkPlugins,
+      rehypePlugins,
+    });
+
+    const md = '> [!NOTE] Custom *Title*\n> Body';
+    const { code } = await processor.render(md);
+
+    expect(code).toContain('<aside class="callout callout-note">');
+    expect(code).toContain('<span>Custom Title</span>');
+    expect(code).toContain('<div class="callout-body"><p>Body</p></div>');
+  });
 });

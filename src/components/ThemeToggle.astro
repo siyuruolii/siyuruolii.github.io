@@ -61,8 +61,12 @@
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   function getStoredMode(): ThemeMode {
-    const raw = localStorage.getItem('theme');
-    return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system';
+    try {
+      const raw = localStorage.getItem('theme');
+      return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system';
+    } catch {
+      return 'system';
+    }
   }
 
   function applyTheme(mode: ThemeMode) {
@@ -95,7 +99,11 @@
     btn.addEventListener('click', () => {
       const current = getStoredMode();
       const next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
-      localStorage.setItem('theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Ignore storage access errors in restricted browser contexts
+      }
       applyTheme(next);
     });
 

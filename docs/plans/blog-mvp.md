@@ -23,9 +23,9 @@
 - 提供首批高质量示例中文技术文章与短记（验证代码高亮、数学公式与 Mermaid 图表）。
 
 ### Slice 4：全站发现能力与静态产物（Pagefind 搜索、RSS、OG 图片、Giscus）
-- 实现 `src/components/SearchModal.astro`（`Ctrl/Cmd+K` 唤醒、Pagefind UI/API 检索、键盘导航）。
+- 实现 `src/components/SearchModal.astro`（`Ctrl/Cmd+K` 唤醒、Pagefind 检索、键盘导航）与 `/search` 独立页。
 - 实现 `src/pages/rss.xml.ts`（`@astrojs/rss`）。
-- 实现静态 OG 图片生成路由（`src/pages/og-default.png.ts` 与文章级 OG PNG 生成，基于 `@resvg/resvg-js`）并对齐 `src/lib/og.ts`。
+- 通过 `scripts/generate-og-default.mjs`（基于 `@resvg/resvg-js`）预生成静态默认 OG 图 `public/og-default.png`，并由 `src/lib/og.ts` 统一解析默认图与文章自定义 `ogImage` URL。
 - 实现 `src/components/GiscusComments.astro`（支持主题同步与 `siteConfig.giscus.enabled` 开关）。
 
 ### Slice 5：端到端验收与发布准备

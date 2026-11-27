@@ -2,7 +2,7 @@
   {
     "id": "static-garden",
     "name": "Static Garden",
-    "description": "面向中文阅读体验的极简静态博客与数字花园模板，基于 Astro 6、Tailwind v4 与 Pagefind 构建。",
+    "description": "面向中文阅读体验的极简静态博客与数字花园模板，基于 Astro 7、Tailwind v4 与 Pagefind 构建。",
     "url": "https://example.com",
     "repo": "https://github.com/example/static-garden",
     "tech": ["Astro", "TypeScript", "Tailwind CSS v4", "Pagefind"],
