@@ -1,0 +1,110 @@
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+  aria-label="切换主题（当前：跟随系统）"
+  title="切换主题"
+>
+  <svg
+    data-theme-icon="light"
+    class="hidden h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+  </svg>
+  <svg
+    data-theme-icon="dark"
+    class="hidden h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <svg
+    data-theme-icon="system"
+    class="h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+    <line x1="8" x2="16" y1="21" y2="21"></line>
+    <line x1="12" x2="12" y1="17" y2="21"></line>
+  </svg>
+</button>
+
+<script>
+  type ThemeMode = 'system' | 'light' | 'dark';
+  const MODES: ThemeMode[] = ['system', 'light', 'dark'];
+  const LABELS: Record<ThemeMode, string> = {
+    system: '跟随系统',
+    light: '浅色模式',
+    dark: '深色模式',
+  };
+
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getStoredMode(): ThemeMode {
+    const raw = localStorage.getItem('theme');
+    return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system';
+  }
+
+  function applyTheme(mode: ThemeMode) {
+    const resolvedDark = mode === 'dark' || (mode === 'system' && mediaQuery.matches);
+    document.documentElement.classList.toggle('dark', resolvedDark);
+    document.documentElement.dataset.themeMode = mode;
+
+    const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    if (btn) {
+      btn.setAttribute('aria-label', `切换主题（当前：${LABELS[mode]}）`);
+      btn.setAttribute('title', `主题：${LABELS[mode]}（点击切换）`);
+      btn.querySelectorAll<SVGElement>('[data-theme-icon]').forEach((icon) => {
+        icon.classList.toggle('hidden', icon.dataset.themeIcon !== mode);
+      });
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('theme-change', {
+        detail: { theme: resolvedDark ? 'dark' : 'light', mode },
+      })
+    );
+  }
+
+  function initThemeToggle() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    if (!btn) return;
+
+    applyTheme(getStoredMode());
+
+    btn.addEventListener('click', () => {
+      const current = getStoredMode();
+      const next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    });
+
+    mediaQuery.addEventListener('change', () => {
+      if (getStoredMode() === 'system') {
+        applyTheme('system');
+      }
+    });
+  }
+
+  initThemeToggle();
+</script>

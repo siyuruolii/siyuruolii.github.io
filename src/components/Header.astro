@@ -1,0 +1,72 @@
+---
+import { siteConfig } from '../site.config';
+import ThemeToggle from './ThemeToggle.astro';
+
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
+  <div class="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a
+      href="/"
+      class="shrink-0 text-sm font-semibold tracking-tight text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+    >
+      {siteConfig.title}
+    </a>
+
+    <nav aria-label="主导航" class="flex items-center gap-1 overflow-x-auto sm:gap-2">
+      {
+        siteConfig.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'shrink-0 rounded-md px-2 py-1 text-sm transition-colors',
+                active
+                  ? 'font-medium text-[var(--accent)] bg-[var(--accent-soft)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-2">
+      <button
+        type="button"
+        data-search-trigger
+        aria-label="打开站内搜索"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <svg
+          class="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span class="hidden sm:inline">搜索</span>
+        <kbd class="hidden rounded border border-[var(--border)] px-1 text-[10px] leading-4 text-[var(--text-muted)] sm:inline">
+          ⌘K
+        </kbd>
+      </button>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

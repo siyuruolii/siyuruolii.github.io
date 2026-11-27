@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { siteConfig } from '../site.config';
+import {
+  estimateReadingTime,
+  getProjects,
+  getPublishedNotes,
+  getPublishedPosts,
+} from '../lib/content';
+
+const [posts, notes, projects] = await Promise.all([
+  getPublishedPosts(),
+  getPublishedNotes(),
+  getProjects(),
+]);
+
+const featuredProjects = projects.filter((p) => p.data.featured);
+const latestPosts = posts.slice(0, 5);
+const latestNotes = notes.slice(0, 5);
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout>
+  <section class="space-y-5 pb-12 border-b border-[var(--border)]">
+    <div class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+        你好，我是 {siteConfig.author}
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+        {siteConfig.title}
+      </h1>
+      <p class="max-w-[68ch] text-base leading-[1.75] text-[var(--text-muted)]">
+        {siteConfig.bio}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 pt-1 text-sm">
+      {
+        siteConfig.social.map((item) => (
+          <a
+            href={item.href}
+            target={item.href.startsWith('http') ? '_blank' : undefined}
+            rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="inline-flex items-center gap-1 text-[var(--text-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="/about"
+        class="inline-flex items-center gap-1 text-[var(--text-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+      >
+        关于与近况 →
+      </a>
+    </div>
+  </section>
+
+  <section class="py-10 border-b border-[var(--border)]">
+    <div class="mb-5 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">精选项目</h2>
+      <a
+        href="/projects"
+        class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        全部项目 →
+      </a>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="py-10 border-b border-[var(--border)]">
+    <div class="mb-5 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">最新文章</h2>
+      <a
+        href="/posts"
+        class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        全部文章 →
+      </a>
+    </div>
+
+    {
+      latestPosts.length > 0 ? (
+        <ul class="space-y-6">
+          {latestPosts.map((post) => {
+            const rt = estimateReadingTime(post.body ?? '');
+            return (
+              <li class="group">
+                <a href={`/posts/${post.id}`} class="block space-y-1.5">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="text-base font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                      {post.data.title}
+                    </h3>
+                    <span class="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                      {formatDate(post.data.pubDate)}
+                      {rt.minutes > 0 && ` · 约 ${rt.minutes} 分钟`}
+                    </span>
+                  </div>
+                  <p class="max-w-[68ch] text-sm leading-relaxed text-[var(--text-muted)]">
+                    {post.data.description}
+                  </p>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="text-sm text-[var(--text-muted)]">暂无已发布文章，敬请期待。</p>
+      )
+    }
+  </section>
+
+  <section class="pt-10">
+    <div class="mb-5 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">近期短记 / TIL</h2>
+      <a
+        href="/notes"
+        class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        全部短记 →
+      </a>
+    </div>
+
+    {
+      latestNotes.length > 0 ? (
+        <ul class="space-y-3">
+          {latestNotes.map((note) => (
+            <li>
+              <a
+                href={`/notes/${note.id}`}
+                class="group flex items-baseline justify-between gap-4 py-1"
+              >
+                <span class="text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                  {note.data.title}
+                </span>
+                <time
+                  datetime={note.data.pubDate.toISOString()}
+                  class="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]"
+                >
+                  {formatDate(note.data.pubDate)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-sm text-[var(--text-muted)]">暂无短记内容。</p>
+      )
+    }
+  </section>
+</BaseLayout>
