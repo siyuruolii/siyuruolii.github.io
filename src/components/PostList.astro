@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { estimateReadingTime } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  dateFormat?: 'YYYY-MM-DD' | 'MM-DD';
+  showDescription?: boolean;
+}
+
+const { posts, dateFormat = 'MM-DD', showDescription = false } = Astro.props;
+
+function formatDate(date: Date): string {
+  const iso = date.toISOString();
+  return dateFormat === 'MM-DD' ? iso.slice(5, 10) : iso.slice(0, 10);
+}
+---
+
+<ul class="divide-y divide-[var(--border)]">
+  {
+    posts.map((post) => {
+      const rt = estimateReadingTime(post.body ?? '');
+      const minutes = Math.max(1, rt.minutes);
+      return (
+        <li class="py-4 first:pt-0 last:pb-0">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex items-baseline gap-3">
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]"
+                >
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <a
+                  href={`/posts/${post.id}`}
+                  class="min-w-0 break-words text-base font-medium text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                >
+                  {post.data.title}
+                </a>
+              </div>
+
+              {showDescription && (
+                <p class="max-w-[68ch] text-sm leading-relaxed text-[var(--text-muted)]">
+                  {post.data.description}
+                </p>
+              )}
+
+              {post.data.tags.length > 0 && (
+                <ul class="flex flex-wrap gap-1.5 pl-0 sm:pl-[3.25rem]" aria-label="文章标签">
+                  {post.data.tags.map((tag) => (
+                    <li>
+                      <a
+                        href={`/tags/${encodeURIComponent(tag)}`}
+                        class="inline-block rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+                      >
+                        #{tag}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <span class="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+              {minutes} 分钟阅读
+            </span>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

@@ -1,0 +1,158 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant?: 'desktop' | 'mobile';
+}
+
+const { headings, variant = 'desktop' } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocHeadings.length > 0 && variant === 'desktop' && (
+    <aside aria-label="文章目录" class="hidden lg:block" data-pagefind-ignore>
+      <nav class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-l border-[var(--border)] pl-3">
+        <p class="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+          目录
+        </p>
+        <ul class="space-y-1.5 text-xs leading-snug">
+          {tocHeadings.map((heading) => (
+            <li class:list={[heading.depth === 3 && 'pl-3']}>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-link
+                data-toc-slug={heading.slug}
+                class="block break-words border-l-2 border-transparent py-0.5 pl-2 -ml-[13px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}
+
+{
+  tocHeadings.length > 0 && variant === 'mobile' && (
+    <details
+      class="mb-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm lg:hidden"
+      data-pagefind-ignore
+    >
+      <summary class="cursor-pointer select-none font-medium text-[var(--text)]">
+        目录
+      </summary>
+      <nav aria-label="文章目录" class="mt-3 border-t border-[var(--border)] pt-3">
+        <ul class="space-y-1.5 text-sm leading-snug">
+          {tocHeadings.map((heading) => (
+            <li class:list={[heading.depth === 3 && 'pl-4']}>
+              <a
+                href={`#${heading.slug}`}
+                data-toc-link
+                data-toc-slug={heading.slug}
+                class="block break-words py-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+<script>
+  function initTableOfContents(): void {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const slugs = Array.from(
+      new Set(links.map((link) => link.dataset.tocSlug).filter((s): s is string => Boolean(s)))
+    );
+
+    const headings = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (headings.length === 0) return;
+
+    let activeSlug = '';
+    const visibleSlugs = new Set<string>();
+
+    function setActive(slug: string): void {
+      if (!slug || slug === activeSlug) return;
+      activeSlug = slug;
+
+      for (const link of links) {
+        const isActive = link.dataset.tocSlug === slug;
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+
+        // Desktop sidebar links use the left border indicator; mobile links use text color
+        if (link.closest('aside')) {
+          link.classList.toggle('text-[var(--accent)]', isActive);
+          link.classList.toggle('font-medium', isActive);
+          link.classList.toggle('border-[var(--accent)]', isActive);
+          link.classList.toggle('text-[var(--text-muted)]', !isActive);
+          link.classList.toggle('border-transparent', !isActive);
+        } else {
+          link.classList.toggle('text-[var(--accent)]', isActive);
+          link.classList.toggle('font-medium', isActive);
+          link.classList.toggle('text-[var(--text-muted)]', !isActive);
+        }
+      }
+    }
+
+    function updateActiveHeading(): void {
+      for (const heading of headings) {
+        if (visibleSlugs.has(heading.id)) {
+          setActive(heading.id);
+          return;
+        }
+      }
+
+      // Fallback when scrolling between long sections: pick last heading above the top offset
+      let candidate = headings[0]?.id ?? '';
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= 112) {
+          candidate = heading.id;
+        } else {
+          break;
+        }
+      }
+      setActive(candidate);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleSlugs.add(entry.target.id);
+          } else {
+            visibleSlugs.delete(entry.target.id);
+          }
+        }
+        updateActiveHeading();
+      },
+      {
+        rootMargin: '-72px 0px -65% 0px',
+        threshold: 0,
+      }
+    );
+
+    for (const heading of headings) {
+      observer.observe(heading);
+    }
+
+    updateActiveHeading();
+  }
+
+  initTableOfContents();
+</script>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime, getPublishedNotes } from '../../lib/content';
+
+const notes = await getPublishedNotes();
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout title="短记" description="轻量级工程短记、TIL 与日常技术碎片记录。">
+  <section class="space-y-8">
+    <header class="space-y-2 border-b border-[var(--border)] pb-6">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">短记 / TIL</h1>
+      <p class="max-w-[68ch] text-sm leading-relaxed text-[var(--text-muted)]">
+        记录日常开发踩坑、工具技巧与尚未展开为长文的轻量级技术备忘（共 {notes.length} 条）。
+      </p>
+    </header>
+
+    {
+      notes.length > 0 ? (
+        <ol class="relative space-y-6 border-l border-[var(--border)] pl-5">
+          {notes.map((note) => {
+            const rt = estimateReadingTime(note.body ?? '');
+            const minutes = Math.max(1, rt.minutes);
+            return (
+              <li class="relative">
+                <span
+                  aria-hidden="true"
+                  class="absolute -left-[25px] top-2 h-2 w-2 rounded-full border border-[var(--accent)] bg-[var(--bg)]"
+                />
+                <article class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                    <time datetime={note.data.pubDate.toISOString()}>
+                      {formatDate(note.data.pubDate)}
+                    </time>
+                    <span>·</span>
+                    <span>约 {minutes} 分钟</span>
+                  </div>
+
+                  <h2 class="text-base font-medium text-[var(--text)]">
+                    <a
+                      href={`/notes/${note.id}`}
+                      class="transition-colors hover:text-[var(--accent)]"
+                    >
+                      {note.data.title}
+                    </a>
+                  </h2>
+
+                  {note.data.tags.length > 0 && (
+                    <ul class="flex flex-wrap gap-1.5 pt-0.5" aria-label="短记标签">
+                      {note.data.tags.map((tag) => (
+                        <li class="rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
+                          #{tag}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p class="text-sm text-[var(--text-muted)]">暂无短记内容。</p>
+      )
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTags, getPublishedPosts } from '../../lib/content';
+
+const posts = await getPublishedPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout title="标签" description="按主题标签浏览全部文章。">
+  <section class="space-y-8">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
+      <div class="space-y-2">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">标签</h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          共 {tags.length} 个标签，覆盖 {posts.length} 篇文章
+        </p>
+      </div>
+
+      <a
+        href="/posts"
+        class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        ← 返回文章归档
+      </a>
+    </header>
+
+    {
+      tags.length > 0 ? (
+        <ul class="flex flex-wrap gap-3">
+          {tags.map(({ tag, count }) => (
+            <li>
+              <a
+                href={`/tags/${encodeURIComponent(tag)}`}
+                class="group inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>#{tag}</span>
+                <span class="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)] group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)]">
+                  {count}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-sm text-[var(--text-muted)]">暂无标签。</p>
+      )
+    }
+  </section>
+</BaseLayout>

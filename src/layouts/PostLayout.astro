@@ -1,0 +1,138 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import { estimateReadingTime } from '../lib/content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  headings: MarkdownHeading[];
+  prev: CollectionEntry<'posts'> | null;
+  next: CollectionEntry<'posts'> | null;
+}
+
+const { post, headings, prev, next } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, ogImage, series } = post.data;
+
+const rt = estimateReadingTime(post.body ?? '');
+const readingMinutes = Math.max(1, rt.minutes);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length > 0;
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  type="article"
+  publishedTime={pubDate}
+>
+  <div class:list={[hasToc ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_11.5rem] lg:items-start lg:gap-8' : '']}>
+    <article class="min-w-0">
+      <header class="mb-8 space-y-4 border-b border-[var(--border)] pb-6">
+        <a
+          href="/posts"
+          class="inline-flex items-center gap-1 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          data-pagefind-ignore
+        >
+          ← 返回文章归档
+        </a>
+
+        {
+          series && (
+            <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+              系列 · {series}
+            </p>
+          )
+        }
+
+        <h1 class="text-2xl font-bold leading-snug tracking-tight text-[var(--text)] sm:text-3xl">
+          {title}
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+          <span>
+            发布于 <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          </span>
+          {
+            updatedDate && (
+              <span>
+                更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+              </span>
+            )
+          }
+          <span>约 {readingMinutes} 分钟阅读</span>
+        </div>
+
+        {
+          tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2 pt-1" aria-label="文章标签" data-pagefind-ignore>
+              {tags.map((tag) => (
+                <li>
+                  <a
+                    href={`/tags/${encodeURIComponent(tag)}`}
+                    class="inline-block rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    #{tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+
+      {hasToc && <TableOfContents headings={tocHeadings} variant="mobile" />}
+
+      <div class="prose max-w-[68ch]" data-pagefind-body>
+        <slot />
+      </div>
+
+      {
+        (prev || next) && (
+          <nav
+            aria-label="上下篇文章导航"
+            class="mt-12 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+            data-pagefind-ignore
+          >
+            {prev ? (
+              <a
+                href={`/posts/${prev.id}`}
+                class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/60"
+              >
+                <span class="block font-mono text-xs text-[var(--text-muted)]">← 上一篇</span>
+                <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                  {prev.data.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block" />
+            )}
+
+            {next && (
+              <a
+                href={`/posts/${next.id}`}
+                class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-colors hover:border-[var(--accent)]/60 sm:text-right"
+              >
+                <span class="block font-mono text-xs text-[var(--text-muted)]">下一篇 →</span>
+                <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                  {next.data.title}
+                </span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      <GiscusComments />
+    </article>
+
+    {hasToc && <TableOfContents headings={tocHeadings} variant="desktop" />}
+  </div>
+</BaseLayout>

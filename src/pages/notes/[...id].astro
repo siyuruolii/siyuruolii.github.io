@@ -1,0 +1,107 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime, getAdjacentPosts, getPublishedNotes } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  return notes.map((note) => {
+    const { prev, next } = getAdjacentPosts(notes, note.id);
+    return {
+      params: { id: note.id },
+      props: { note, prev, next },
+    };
+  });
+}
+
+const { note, prev, next } = Astro.props;
+const { Content } = await render(note);
+const rt = estimateReadingTime(note.body ?? '');
+const readingMinutes = Math.max(1, rt.minutes);
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout
+  title={note.data.title}
+  description={`短记 · ${note.data.title}`}
+  type="article"
+  publishedTime={note.data.pubDate}
+>
+  <article class="max-w-[68ch]">
+    <header class="mb-8 space-y-4 border-b border-[var(--border)] pb-6">
+      <a
+        href="/notes"
+        class="inline-flex items-center gap-1 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+        data-pagefind-ignore
+      >
+        ← 返回短记时间线
+      </a>
+
+      <h1 class="text-2xl font-bold leading-snug tracking-tight text-[var(--text)] sm:text-3xl">
+        {note.data.title}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+        <span>
+          记录于 <time datetime={note.data.pubDate.toISOString()}>{formatDate(note.data.pubDate)}</time>
+        </span>
+        <span>约 {readingMinutes} 分钟阅读</span>
+      </div>
+
+      {
+        note.data.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2 pt-1" aria-label="短记标签" data-pagefind-ignore>
+            {note.data.tags.map((tag) => (
+              <li class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+                #{tag}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose max-w-[68ch]" data-pagefind-body>
+      <Content />
+    </div>
+
+    {
+      (prev || next) && (
+        <nav
+          aria-label="上下篇短记导航"
+          class="mt-12 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+          data-pagefind-ignore
+        >
+          {prev ? (
+            <a
+              href={`/notes/${prev.id}`}
+              class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/60"
+            >
+              <span class="block font-mono text-xs text-[var(--text-muted)]">← 较新短记</span>
+              <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                {prev.data.title}
+              </span>
+            </a>
+          ) : (
+            <div class="hidden sm:block" />
+          )}
+
+          {next && (
+            <a
+              href={`/notes/${next.id}`}
+              class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-colors hover:border-[var(--accent)]/60 sm:text-right"
+            >
+              <span class="block font-mono text-xs text-[var(--text-muted)]">较早短记 →</span>
+              <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                {next.data.title}
+              </span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

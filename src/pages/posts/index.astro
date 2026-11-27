@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllTags, getPublishedPosts } from '../../lib/content';
+
+const posts = await getPublishedPosts();
+const tags = getAllTags(posts);
+
+const postsByYear = new Map<number, CollectionEntry<'posts'>[]>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  const list = postsByYear.get(year);
+  if (list) {
+    list.push(post);
+  } else {
+    postsByYear.set(year, [post]);
+  }
+}
+
+const yearGroups = Array.from(postsByYear.entries()).sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout title="文章" description="按年份归档的全部技术文章与深度笔记。">
+  <section class="space-y-10">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
+      <div class="space-y-2">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">文章归档</h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          共 {posts.length} 篇文章，按发布时间倒序排列
+        </p>
+      </div>
+
+      <a
+        href="/tags"
+        class="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        标签索引 ({tags.length}) →
+      </a>
+    </header>
+
+    {
+      yearGroups.length > 0 ? (
+        <div class="space-y-10">
+          {yearGroups.map(([year, yearPosts]) => (
+            <section class="space-y-4">
+              <div class="flex items-baseline gap-2.5">
+                <h2 class="font-mono text-lg font-semibold tracking-tight text-[var(--text)]">
+                  {year}
+                </h2>
+                <span class="font-mono text-xs text-[var(--text-muted)]">
+                  ({yearPosts.length})
+                </span>
+              </div>
+              <PostList posts={yearPosts} dateFormat="MM-DD" />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p class="text-sm text-[var(--text-muted)]">暂无已发布文章。</p>
+      )
+    }
+  </section>
+</BaseLayout>
