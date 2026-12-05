@@ -1,0 +1,69 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  compact?: boolean;
+}
+
+const { title, subtitle, badge, compact = false } = Astro.props;
+---
+
+<section
+  aria-label="页面横幅"
+  data-pagefind-ignore
+  class:list={[
+    'relative -mt-[4.25rem] overflow-hidden px-4 sm:px-6',
+    compact ? 'pt-24 pb-14 sm:pt-26 sm:pb-16' : 'pt-24 pb-16 sm:pt-28 sm:pb-20',
+  ]}
+  style="background: var(--hero-grad);"
+>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-30"
+    style="background-image: radial-gradient(circle at 78% 28%, rgba(255, 214, 158, 0.6), transparent 45%);"
+    aria-hidden="true"
+  />
+  <div
+    class="pointer-events-none absolute inset-0 opacity-20"
+    style="background-image: radial-gradient(circle at 18% 76%, rgba(240, 84, 105, 0.45), transparent 42%);"
+    aria-hidden="true"
+  />
+
+  <div class="relative mx-auto max-w-5xl space-y-2.5">
+    {
+      badge && (
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-[#fff5f2] backdrop-blur-sm"
+          style="background: rgba(255, 255, 255, 0.14);"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-[#f2b46b]" aria-hidden="true" />
+          {badge}
+        </span>
+      )
+    }
+
+    <h1 class="max-w-3xl text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
+      {title}
+    </h1>
+
+    {
+      subtitle && (
+        <p class="max-w-2xl text-xs leading-relaxed text-white/85 sm:text-sm">
+          {subtitle}
+        </p>
+      )
+    }
+  </div>
+
+  <svg
+    viewBox="0 0 1440 70"
+    class="pointer-events-none absolute bottom-0 left-0 h-7 w-full sm:h-10"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0,36 C280,72 560,8 880,38 C1140,62 1320,26 1440,34 L1440,70 L0,70 Z"
+      fill="var(--bg)"
+    />
+  </svg>
+</section>

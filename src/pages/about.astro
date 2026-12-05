@@ -3,35 +3,47 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../site.config';
 ---
 
-<BaseLayout title="关于" description={`关于 ${siteConfig.author} 与 ${siteConfig.title}`}>
-  <article class="space-y-10 max-w-[68ch]">
-    <header class="space-y-2 border-b border-[var(--border)] pb-6">
-      <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">关于</h1>
-      <p class="text-sm text-[var(--text-muted)]">
-        作者、近况（Now）与本站技术实现说明
-      </p>
-    </header>
-
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-[var(--text)]">我是谁</h2>
-      <p class="leading-[1.75] text-[var(--text-muted)]">{siteConfig.bio}</p>
+<BaseLayout
+  title="关于"
+  description={`关于 ${siteConfig.author} 与 ${siteConfig.title}`}
+  bannerTitle={`关于 ${siteConfig.author}`}
+  bannerSubtitle="作者、近况（Now）与本站技术实现说明"
+  bannerBadge="关于 · ABOUT"
+  bannerCompact={true}
+>
+  <article class="space-y-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
+    <section class="space-y-2.5">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text)]">
+        <span class="h-4 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <span>我是谁</span>
+      </h2>
+      <p class="leading-[1.8] text-[var(--text-muted)]">{siteConfig.bio}</p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-[var(--text)]">近况 / Now</h2>
-      <p class="leading-[1.75] text-[var(--text-muted)]">{siteConfig.now}</p>
+    <section class="space-y-2.5 border-t border-[var(--border)] pt-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text)]">
+        <span class="h-4 w-1 rounded-full bg-[var(--accent-2)]" aria-hidden="true"></span>
+        <span>近况 / Now</span>
+      </h2>
+      <p class="leading-[1.8] text-[var(--text-muted)]">{siteConfig.now}</p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-[var(--text)]">关于本站</h2>
-      <p class="leading-[1.75] text-[var(--text-muted)]">
+    <section class="space-y-2.5 border-t border-[var(--border)] pt-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text)]">
+        <span class="h-4 w-1 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <span>关于本站</span>
+      </h2>
+      <p class="leading-[1.8] text-[var(--text-muted)]">
         本站采用极简编辑与纯静态架构设计：使用 Astro Content Layer 管理文章、短记与项目数据，结合 Tailwind CSS v4、Expressive Code、KaTeX 与 Pagefind 构建，无数据库、无追踪脚本，最终部署于静态边缘托管平台。
       </p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-[var(--text)]">联系与订阅</h2>
-      <ul class="flex flex-wrap gap-4 text-sm">
+    <section class="space-y-3 border-t border-[var(--border)] pt-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-[var(--text)]">
+        <span class="h-4 w-1 rounded-full bg-[var(--accent-2)]" aria-hidden="true"></span>
+        <span>联系与订阅</span>
+      </h2>
+      <ul class="flex flex-wrap gap-2.5 text-sm">
         {
           siteConfig.social.map((item) => (
             <li>
@@ -39,7 +51,7 @@ import { siteConfig } from '../site.config';
                 href={item.href}
                 target={item.href.startsWith('http') ? '_blank' : undefined}
                 rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="text-[var(--accent)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+                class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
               >
                 {item.label}
               </a>

@@ -22,7 +22,7 @@ function formatDate(date: Date): string {
       const rt = estimateReadingTime(post.body ?? '');
       const minutes = Math.max(1, rt.minutes);
       return (
-        <li class="py-4 first:pt-0 last:pb-0">
+        <li class="rounded-xl px-3 -mx-3 py-4 transition-colors hover:bg-[var(--surface-subtle)]/60 first:pt-2 last:pb-2">
           <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <div class="min-w-0 flex-1 space-y-1.5">
               <div class="flex items-baseline gap-3">
@@ -34,7 +34,7 @@ function formatDate(date: Date): string {
                 </time>
                 <a
                   href={`/posts/${post.id}`}
-                  class="min-w-0 break-words text-base font-medium text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                  class="min-w-0 break-words text-base font-semibold text-[var(--text)] transition-colors hover:text-[var(--accent)]"
                 >
                   {post.data.title}
                 </a>
@@ -52,7 +52,7 @@ function formatDate(date: Date): string {
                     <li>
                       <a
                         href={`/tags/${encodeURIComponent(tag)}`}
-                        class="inline-block rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+                        class="inline-block rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                       >
                         #{tag}
                       </a>

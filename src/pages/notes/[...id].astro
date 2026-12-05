@@ -29,33 +29,29 @@ function formatDate(date: Date): string {
   description={`短记 · ${note.data.title}`}
   type="article"
   publishedTime={note.data.pubDate}
+  bannerTitle={note.data.title}
+  bannerBadge="短记 / TIL"
+  bannerSubtitle={`记录于 ${formatDate(note.data.pubDate)} · 约 ${readingMinutes} 分钟阅读`}
+  bannerCompact={true}
+  showNowInSidebar={false}
 >
-  <article class="max-w-[68ch]">
-    <header class="mb-8 space-y-4 border-b border-[var(--border)] pb-6">
+  <article class="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
+    <header
+      class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4"
+      data-pagefind-ignore
+    >
       <a
         href="/notes"
-        class="inline-flex items-center gap-1 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
-        data-pagefind-ignore
+        class="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
       >
         ← 返回短记时间线
       </a>
 
-      <h1 class="text-2xl font-bold leading-snug tracking-tight text-[var(--text)] sm:text-3xl">
-        {note.data.title}
-      </h1>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-[var(--text-muted)]">
-        <span>
-          记录于 <time datetime={note.data.pubDate.toISOString()}>{formatDate(note.data.pubDate)}</time>
-        </span>
-        <span>约 {readingMinutes} 分钟阅读</span>
-      </div>
-
       {
         note.data.tags.length > 0 && (
-          <ul class="flex flex-wrap gap-2 pt-1" aria-label="短记标签" data-pagefind-ignore>
+          <ul class="flex flex-wrap gap-1.5" aria-label="短记标签">
             {note.data.tags.map((tag) => (
-              <li class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+              <li class="rounded-lg bg-[var(--accent-soft)] px-2 py-0.5 text-xs text-[var(--accent)]">
                 #{tag}
               </li>
             ))}
@@ -65,6 +61,7 @@ function formatDate(date: Date): string {
     </header>
 
     <div class="prose max-w-[68ch]" data-pagefind-body>
+      <span class="sr-only" data-pagefind-meta="title">{note.data.title}</span>
       <Content />
     </div>
 
@@ -72,13 +69,13 @@ function formatDate(date: Date): string {
       (prev || next) && (
         <nav
           aria-label="上下篇短记导航"
-          class="mt-12 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+          class="mt-10 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-6 sm:grid-cols-2"
           data-pagefind-ignore
         >
           {prev ? (
             <a
               href={`/notes/${prev.id}`}
-              class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/60"
+              class="group rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)]/50 p-4 transition-colors hover:border-[var(--accent)]/60 hover:bg-[var(--accent-soft)]/40"
             >
               <span class="block font-mono text-xs text-[var(--text-muted)]">← 较新短记</span>
               <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
@@ -92,7 +89,7 @@ function formatDate(date: Date): string {
           {next && (
             <a
               href={`/notes/${next.id}`}
-              class="group rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-colors hover:border-[var(--accent)]/60 sm:text-right"
+              class="group rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)]/50 p-4 text-left transition-colors hover:border-[var(--accent)]/60 hover:bg-[var(--accent-soft)]/40 sm:text-right"
             >
               <span class="block font-mono text-xs text-[var(--text-muted)]">较早短记 →</span>
               <span class="mt-1 block text-sm font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">

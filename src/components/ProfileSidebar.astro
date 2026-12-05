@@ -1,0 +1,104 @@
+---
+import { siteConfig } from '../site.config';
+import { getProjects, getPublishedNotes, getPublishedPosts } from '../lib/content';
+
+interface Props {
+  showNow?: boolean;
+}
+
+const { showNow = true } = Astro.props;
+
+const [posts, notes, projects] = await Promise.all([
+  getPublishedPosts(),
+  getPublishedNotes(),
+  getProjects(),
+]);
+
+const stats = [
+  { label: '文章', count: posts.length, href: '/posts' },
+  { label: '短记', count: notes.length, href: '/notes' },
+  { label: '项目', count: projects.length, href: '/projects' },
+];
+
+function padCount(n: number): string {
+  return String(n).padStart(2, '0');
+}
+---
+
+<aside
+  aria-label="博主名片与侧边栏"
+  class="space-y-4 lg:sticky lg:top-24"
+  data-pagefind-ignore
+>
+  <div class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center shadow-[var(--shadow-card)] space-y-3.5">
+    <a href="/about" class="relative mx-auto block h-24 w-24">
+      <div
+        class="absolute -inset-1 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] opacity-80 blur-[2px] transition-opacity group-hover:opacity-100"
+        aria-hidden="true"
+      />
+      <img
+        src={siteConfig.avatar}
+        alt={`${siteConfig.author} 的头像`}
+        width="96"
+        height="96"
+        class="relative h-24 w-24 rounded-full border-2 border-[var(--surface)] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+    </a>
+
+    <div class="space-y-1.5">
+      <div class="text-base font-bold tracking-tight text-[var(--text)]">
+        {siteConfig.author}
+      </div>
+      <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+        {siteConfig.bio}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-3">
+      {
+        stats.map((stat) => (
+          <a
+            href={stat.href}
+            class="rounded-xl py-1 transition-colors hover:bg-[var(--accent-soft)]"
+          >
+            <div class="font-mono text-sm font-bold tabular-nums text-[var(--text)]">
+              {padCount(stat.count)}
+            </div>
+            <div class="text-xs text-[var(--text-muted)]">{stat.label}</div>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-1.5 pt-0.5">
+      {
+        siteConfig.social.map((item) => (
+          <a
+            href={item.href}
+            target={item.href.startsWith('http') ? '_blank' : undefined}
+            rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    showNow && (
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-[var(--accent)]">
+          <span>近况 · NOW</span>
+          <span class="h-2 w-2 rounded-full bg-[var(--accent-2)]" aria-hidden="true" />
+        </div>
+        <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+          {siteConfig.now}
+        </p>
+      </div>
+    )
+  }
+
+  <slot />
+</aside>

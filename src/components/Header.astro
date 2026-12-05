@@ -10,16 +10,26 @@ function isActive(href: string): boolean {
 }
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
-  <div class="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+<header class="sticky top-0 z-40 px-4 pt-3 sm:px-6" data-pagefind-ignore>
+  <div
+    class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-2xl border border-[var(--border)] px-3.5 backdrop-blur-md shadow-[var(--shadow-card)] sm:px-4"
+    style="background: var(--glass);"
+  >
     <a
       href="/"
-      class="shrink-0 text-sm font-semibold tracking-tight text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+      class="flex shrink-0 items-center gap-2.5 text-sm font-bold tracking-tight text-[var(--text)] transition-colors hover:text-[var(--accent)]"
     >
-      {siteConfig.title}
+      <img
+        src={siteConfig.avatar}
+        alt={`${siteConfig.author} 的头像`}
+        width="28"
+        height="28"
+        class="h-7 w-7 rounded-full object-cover ring-1 ring-[var(--accent)]/60"
+      />
+      <span class="hidden xs:inline sm:inline">{siteConfig.title}</span>
     </a>
 
-    <nav aria-label="主导航" class="flex items-center gap-1 overflow-x-auto sm:gap-2">
+    <nav aria-label="主导航" class="flex items-center gap-1 overflow-x-auto sm:gap-1.5">
       {
         siteConfig.nav.map((item) => {
           const active = isActive(item.href);
@@ -28,10 +38,10 @@ function isActive(href: string): boolean {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'shrink-0 rounded-md px-2 py-1 text-sm transition-colors',
+                'shrink-0 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm transition-colors',
                 active
-                  ? 'font-medium text-[var(--accent)] bg-[var(--accent-soft)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]',
+                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--text)]',
               ]}
             >
               {item.label}
@@ -41,12 +51,12 @@ function isActive(href: string): boolean {
       }
     </nav>
 
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         data-search-trigger
         aria-label="打开站内搜索"
-        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <svg
           class="h-3.5 w-3.5"

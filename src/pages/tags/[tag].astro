@@ -21,28 +21,24 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`标签：#${tag}`} description={`带有「${tag}」标签的全部文章。`}>
-  <section class="space-y-8">
-    <header class="space-y-3 border-b border-[var(--border)] pb-6">
-      <div class="flex flex-wrap items-center gap-3 text-sm text-[var(--text-muted)]">
-        <a href="/tags" class="transition-colors hover:text-[var(--accent)]">
-          ← 所有标签
-        </a>
-        <span aria-hidden="true">/</span>
-        <a href="/posts" class="transition-colors hover:text-[var(--accent)]">
-          文章归档
-        </a>
-      </div>
-
-      <div class="flex flex-wrap items-baseline gap-3">
-        <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-          #{tag}
-        </h1>
-        <span class="font-mono text-sm text-[var(--text-muted)]">
-          共 {posts.length} 篇
-        </span>
-      </div>
-    </header>
+<BaseLayout
+  title={`标签：#${tag}`}
+  description={`带有「${tag}」标签的全部文章。`}
+  bannerTitle={`#${tag}`}
+  bannerSubtitle={`带有「${tag}」标签的全部文章，共 ${posts.length} 篇`}
+  bannerBadge="标签筛选 · TAG"
+  bannerCompact={true}
+>
+  <section class="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
+    <div class="flex flex-wrap items-center gap-3 border-b border-[var(--border)] pb-4 text-xs text-[var(--text-muted)]">
+      <a href="/tags" class="transition-colors hover:text-[var(--accent)]">
+        ← 所有标签
+      </a>
+      <span aria-hidden="true">/</span>
+      <a href="/posts" class="transition-colors hover:text-[var(--accent)]">
+        文章归档
+      </a>
+    </div>
 
     <PostList posts={posts} dateFormat="YYYY-MM-DD" showDescription={true} />
   </section>

@@ -12,11 +12,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   tocHeadings.length > 0 && variant === 'desktop' && (
-    <aside aria-label="文章目录" class="hidden lg:block" data-pagefind-ignore>
-      <nav class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-l border-[var(--border)] pl-3">
-        <p class="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-          目录
-        </p>
+    <section
+      aria-label="文章目录"
+      data-toc-desktop
+      class="hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] lg:block"
+      data-pagefind-ignore
+    >
+      <p class="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+        文章目录
+      </p>
+      <nav aria-label="文章目录" class="max-h-[calc(100vh-14rem)] overflow-y-auto border-l border-[var(--border)] pl-3">
         <ul class="space-y-1.5 text-xs leading-snug">
           {tocHeadings.map((heading) => (
             <li class:list={[heading.depth === 3 && 'pl-3']}>
@@ -32,14 +37,14 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
           ))}
         </ul>
       </nav>
-    </aside>
+    </section>
   )
 }
 
 {
   tocHeadings.length > 0 && variant === 'mobile' && (
     <details
-      class="mb-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm lg:hidden"
+      class="mb-8 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-3 text-sm lg:hidden"
       data-pagefind-ignore
     >
       <summary class="cursor-pointer select-none font-medium text-[var(--text)]">
@@ -96,7 +101,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
         }
 
         // Desktop sidebar links use the left border indicator; mobile links use text color
-        if (link.closest('aside')) {
+        if (link.closest('[data-toc-desktop]') || link.closest('aside')) {
           link.classList.toggle('text-[var(--accent)]', isActive);
           link.classList.toggle('font-medium', isActive);
           link.classList.toggle('border-[var(--accent)]', isActive);

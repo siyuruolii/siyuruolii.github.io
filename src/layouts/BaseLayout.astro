@@ -4,6 +4,8 @@ import '../styles/global.css';
 import { siteConfig } from '../site.config';
 import { resolveOgImageUrl } from '../lib/og';
 import Header from '../components/Header.astro';
+import Banner from '../components/Banner.astro';
+import ProfileSidebar from '../components/ProfileSidebar.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
 import MermaidHydrator from '../components/MermaidHydrator.astro';
@@ -15,6 +17,13 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: Date;
   noindex?: boolean;
+  bannerTitle?: string;
+  bannerSubtitle?: string;
+  bannerBadge?: string;
+  bannerCompact?: boolean;
+  showSidebar?: boolean;
+  showNowInSidebar?: boolean;
+  sidebarFirstOnMobile?: boolean;
 }
 
 const {
@@ -24,7 +33,17 @@ const {
   type = 'website',
   publishedTime,
   noindex = false,
+  bannerTitle,
+  bannerSubtitle,
+  bannerBadge = siteConfig.bannerBadge,
+  bannerCompact = false,
+  showSidebar = true,
+  showNowInSidebar = true,
+  sidebarFirstOnMobile = false,
 } = Astro.props;
+
+const resolvedBannerTitle = bannerTitle ?? title ?? siteConfig.title;
+const resolvedBannerSubtitle = bannerSubtitle ?? description;
 
 const pageTitle = title ? `${title} · ${siteConfig.title}` : siteConfig.title;
 const siteOrigin = Astro.site ?? new URL(siteConfig.siteUrl);
@@ -82,8 +101,31 @@ const ogImageUrl = resolveOgImageUrl(siteOrigin, ogImage);
   </head>
   <body>
     <Header />
-    <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-      <slot />
+    <Banner
+      title={resolvedBannerTitle}
+      subtitle={resolvedBannerSubtitle}
+      badge={bannerBadge}
+      compact={bannerCompact}
+    />
+    <main class="relative z-10 mx-auto -mt-5 w-full max-w-5xl flex-1 px-4 pb-12 sm:px-6 sm:pb-16">
+      {
+        showSidebar ? (
+          <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+            <div class:list={[sidebarFirstOnMobile ? 'order-1' : 'order-2 lg:order-1']}>
+              <ProfileSidebar showNow={showNowInSidebar}>
+                <slot name="sidebar-extra" />
+              </ProfileSidebar>
+            </div>
+            <div class:list={['min-w-0', sidebarFirstOnMobile ? 'order-2' : 'order-1 lg:order-2']}>
+              <slot />
+            </div>
+          </div>
+        ) : (
+          <div class="mx-auto max-w-3xl">
+            <slot />
+          </div>
+        )
+      }
     </main>
     <Footer />
     <SearchModal />

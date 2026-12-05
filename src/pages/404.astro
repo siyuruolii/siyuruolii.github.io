@@ -2,18 +2,24 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404 - 页面未找到" description="请求的页面不存在或已被移动。" noindex={true}>
-  <section class="flex flex-col items-start justify-center space-y-5 py-16">
-    <p class="font-mono text-sm text-[var(--accent)]">404</p>
-    <h1 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-      页面未找到
-    </h1>
+<BaseLayout
+  title="404 - 页面未找到"
+  description="请求的页面不存在或已被移动。"
+  noindex={true}
+  bannerTitle="404 · 页面未找到"
+  bannerSubtitle="这片海域暂未记录下你想寻找的坐标。"
+  bannerBadge="SIGNAL LOST"
+  bannerCompact={true}
+  showSidebar={false}
+>
+  <section class="flex flex-col items-start justify-center space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-10">
+    <p class="font-mono text-sm font-semibold text-[var(--accent)]">404 NOT FOUND</p>
     <p class="max-w-[68ch] text-sm leading-relaxed text-[var(--text-muted)]">
       你访问的地址不存在、已被移动，或尚未发布。可以返回首页继续浏览，或使用顶部搜索查找内容。
     </p>
     <a
       href="/"
-      class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
     >
       ← 返回首页
     </a>

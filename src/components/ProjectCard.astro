@@ -17,10 +17,10 @@ const statusMap = {
 const statusInfo = statusMap[status];
 ---
 
-<article class="group flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]/60">
+<article class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/50">
   <div>
     <div class="flex items-start justify-between gap-3">
-      <h3 class="text-base font-semibold tracking-tight text-[var(--text)]">
+      <h3 class="text-base font-bold tracking-tight text-[var(--text)]">
         <a
           href={url}
           target="_blank"
@@ -30,22 +30,22 @@ const statusInfo = statusMap[status];
           {name}
         </a>
       </h3>
-      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
+      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]">
         <span class:list={['h-1.5 w-1.5 rounded-full', statusInfo.dot]} aria-hidden="true"></span>
         {statusInfo.label}
       </span>
     </div>
 
-    <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+    <p class="mt-2 text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
       {description}
     </p>
   </div>
 
-  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
     <ul class="flex flex-wrap gap-1.5" aria-label="技术栈">
       {
         tech.map((item) => (
-          <li class="rounded bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+          <li class="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)]">
             {item}
           </li>
         ))

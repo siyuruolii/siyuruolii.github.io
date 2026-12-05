@@ -1,0 +1,107 @@
+---
+interface Props {
+  seed: string;
+  tags?: string[];
+  featured?: boolean;
+}
+
+const { seed, tags = [], featured = false } = Astro.props;
+
+type MoodKey = 'twilight' | 'crimson' | 'abyss';
+
+const MOODS: Record<MoodKey, { bg: string; stroke: string }> = {
+  twilight: {
+    bg: 'linear-gradient(135deg, #271E2E 0%, #6A2B36 52%, #DF8D49 100%)',
+    stroke: 'rgba(255, 232, 200, 0.48)',
+  },
+  crimson: {
+    bg: 'linear-gradient(135deg, #1E1722 0%, #8C1E33 55%, #D96548 100%)',
+    stroke: 'rgba(255, 205, 212, 0.48)',
+  },
+  abyss: {
+    bg: 'linear-gradient(135deg, #111924 0%, #244650 58%, #8F323F 100%)',
+    stroke: 'rgba(186, 232, 235, 0.44)',
+  },
+};
+
+const TAG_GLYPH_MAP: Record<string, string> = {
+  Astro: 'AST',
+  'AI Agent': 'AGT',
+  上下文工程: 'CTX',
+  'Harness Engineering': 'HRN',
+  工程实践: 'ENG',
+  缓存设计: 'MEM',
+  性能优化: 'OPT',
+  静态站点: 'SSG',
+  Tailwind: 'CSS',
+  Cloudflare: 'CDN',
+};
+
+function selectMood(input: string, isFeatured: boolean): MoodKey {
+  if (isFeatured) return 'crimson';
+  const keys: MoodKey[] = ['twilight', 'crimson', 'abyss'];
+  let hash = 0;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = (hash * 31 + input.charCodeAt(i)) >>> 0;
+  }
+  return keys[hash % keys.length];
+}
+
+function resolveGlyph(tagList: string[]): string {
+  for (const tag of tagList) {
+    const trimmed = tag.trim();
+    if (TAG_GLYPH_MAP[trimmed]) return TAG_GLYPH_MAP[trimmed];
+    const ascii = trimmed.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+    if (ascii.length >= 2) return ascii;
+  }
+  return 'LOG';
+}
+
+const mood = MOODS[selectMood(seed, featured)];
+const glyph = resolveGlyph(tags);
+---
+
+<div
+  class="relative h-full w-full overflow-hidden flex items-center justify-center"
+  style={`background: ${mood.bg};`}
+>
+  <svg
+    viewBox="0 0 220 140"
+    class="h-full w-full opacity-90 transition-transform duration-500 group-hover:scale-105"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <circle cx="155" cy="42" r="28" fill="rgba(255, 214, 158, 0.22)" />
+    <circle cx="155" cy="42" r="15" fill="rgba(255, 232, 194, 0.34)" />
+    <path
+      d="M0 98 Q 55 82, 110 98 T 220 96 L 220 140 L 0 140 Z"
+      fill="rgba(12, 16, 24, 0.35)"
+    />
+    <path
+      d="M0 110 Q 65 96, 130 112 T 220 108 L 220 140 L 0 140 Z"
+      fill="rgba(12, 16, 24, 0.52)"
+    />
+    <path
+      d="M26 30 Q 52 24, 68 38"
+      fill="none"
+      stroke={mood.stroke}
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M168 80 Q 192 72, 206 84"
+      fill="none"
+      stroke={mood.stroke}
+      stroke-width="1.8"
+      stroke-linecap="round"
+    />
+    <circle cx="44" cy="54" r="2.2" fill="rgba(255, 240, 220, 0.8)" />
+    <circle cx="188" cy="30" r="1.8" fill="rgba(255, 240, 220, 0.75)" />
+  </svg>
+  <span
+    class="absolute bottom-2.5 right-2.5 rounded-md px-1.5 py-0.5 font-mono text-xs tracking-widest text-[#fff5f0]/90"
+    style="background: rgba(12, 16, 24, 0.46);"
+  >
+    {glyph}
+  </span>
+</div>
