@@ -137,9 +137,17 @@ function formatDate(date: Date): string {
         </a>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {featuredProjects.map((project) => <ProjectCard project={project} />)}
-      </div>
+      {
+        featuredProjects.length > 0 ? (
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {featuredProjects.map((project) => <ProjectCard project={project} />)}
+          </div>
+        ) : (
+          <p class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--text-muted)]">
+            暂无精选项目，敬请期待。
+          </p>
+        )
+      }
     </section>
 
     <section class="space-y-4">

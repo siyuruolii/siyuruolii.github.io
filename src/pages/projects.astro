@@ -15,8 +15,16 @@ const projects = await getProjects();
   bannerCompact={true}
 >
   <section class="space-y-4">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {projects.map((project) => <ProjectCard project={project} />)}
-    </div>
+    {
+      projects.length > 0 ? (
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      ) : (
+        <p class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--text-muted)]">
+          暂无公开项目，敬请期待。
+        </p>
+      )
+    }
   </section>
 </BaseLayout>
