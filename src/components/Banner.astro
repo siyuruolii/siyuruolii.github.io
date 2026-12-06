@@ -4,9 +4,10 @@ interface Props {
   subtitle?: string;
   badge?: string;
   compact?: boolean;
+  wide?: boolean;
 }
 
-const { title, subtitle, badge, compact = false } = Astro.props;
+const { title, subtitle, badge, compact = false, wide = false } = Astro.props;
 ---
 
 <section
@@ -14,6 +15,7 @@ const { title, subtitle, badge, compact = false } = Astro.props;
   data-pagefind-ignore
   class:list={[
     'relative -mt-[4.25rem] overflow-hidden px-4 sm:px-6',
+    wide && 'lg:px-8',
     compact ? 'pt-24 pb-14 sm:pt-26 sm:pb-16' : 'pt-24 pb-16 sm:pt-28 sm:pb-20',
   ]}
   style="background: var(--hero-grad);"
@@ -29,7 +31,7 @@ const { title, subtitle, badge, compact = false } = Astro.props;
     aria-hidden="true"
   />
 
-  <div class="relative mx-auto max-w-5xl space-y-2.5">
+  <div class:list={['relative mx-auto space-y-2.5', wide ? 'max-w-[78rem]' : 'max-w-5xl']}>
     {
       badge && (
         <span
@@ -42,13 +44,23 @@ const { title, subtitle, badge, compact = false } = Astro.props;
       )
     }
 
-    <h1 class="max-w-3xl text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
+    <h1
+      class:list={[
+        'text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl',
+        wide ? 'max-w-4xl' : 'max-w-3xl',
+      ]}
+    >
       {title}
     </h1>
 
     {
       subtitle && (
-        <p class="max-w-2xl text-xs leading-relaxed text-white/85 sm:text-sm">
+        <p
+          class:list={[
+            'text-xs leading-relaxed text-white/85 sm:text-sm',
+            wide ? 'max-w-3xl' : 'max-w-2xl',
+          ]}
+        >
           {subtitle}
         </p>
       )

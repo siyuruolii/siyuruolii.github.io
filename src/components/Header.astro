@@ -2,6 +2,11 @@
 import { siteConfig } from '../site.config';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
 const pathname = Astro.url.pathname;
 
 function isActive(href: string): boolean {
@@ -10,9 +15,12 @@ function isActive(href: string): boolean {
 }
 ---
 
-<header class="sticky top-0 z-40 px-4 pt-3 sm:px-6" data-pagefind-ignore>
+<header class:list={['sticky top-0 z-40 px-4 pt-3 sm:px-6', wide && 'lg:px-8']} data-pagefind-ignore>
   <div
-    class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-2xl border border-[var(--border)] px-3.5 backdrop-blur-md shadow-[var(--shadow-card)] sm:px-4"
+    class:list={[
+      'mx-auto flex h-14 items-center justify-between gap-3 rounded-2xl border border-[var(--border)] px-3.5 backdrop-blur-md shadow-[var(--shadow-card)] sm:px-4',
+      wide ? 'max-w-[78rem]' : 'max-w-5xl',
+    ]}
     style="background: var(--glass);"
   >
     <a

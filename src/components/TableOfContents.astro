@@ -12,24 +12,28 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   tocHeadings.length > 0 && variant === 'desktop' && (
-    <section
+    <aside
       aria-label="文章目录"
       data-toc-desktop
-      class="hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] lg:block"
+      class="hidden lg:sticky lg:top-24 lg:block"
       data-pagefind-ignore
     >
-      <p class="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-        文章目录
+      <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        TABLE OF CONTENTS
       </p>
-      <nav aria-label="文章目录" class="max-h-[calc(100vh-14rem)] overflow-y-auto border-l border-[var(--border)] pl-3">
-        <ul class="space-y-1.5 text-xs leading-snug">
+      <nav
+        aria-label="文章目录"
+        data-toc-scroll
+        class="toc-scroll max-h-[calc(100vh-8.5rem)] overflow-y-auto border-l border-[var(--border)] pl-3.5 pr-2"
+      >
+        <ul class="space-y-1.5 text-[13px] leading-[1.5]">
           {tocHeadings.map((heading) => (
-            <li class:list={[heading.depth === 3 && 'pl-3']}>
+            <li class:list={[heading.depth === 3 && 'pl-3 text-xs']}>
               <a
                 href={`#${heading.slug}`}
                 data-toc-link
                 data-toc-slug={heading.slug}
-                class="block break-words border-l-2 border-transparent py-0.5 pl-2 -ml-[13px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+                class="block break-words border-l-2 border-transparent py-0.5 pl-2.5 -ml-[15px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
               >
                 {heading.text}
               </a>
@@ -37,7 +41,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
           ))}
         </ul>
       </nav>
-    </section>
+    </aside>
   )
 }
 
@@ -92,6 +96,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       if (!slug || slug === activeSlug) return;
       activeSlug = slug;
 
+      let desktopActiveLink: HTMLAnchorElement | null = null;
       for (const link of links) {
         const isActive = link.dataset.tocSlug === slug;
         if (isActive) {
@@ -107,10 +112,28 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
           link.classList.toggle('border-[var(--accent)]', isActive);
           link.classList.toggle('text-[var(--text-muted)]', !isActive);
           link.classList.toggle('border-transparent', !isActive);
+          if (isActive && link.closest('[data-toc-desktop]')) {
+            desktopActiveLink = link;
+          }
         } else {
           link.classList.toggle('text-[var(--accent)]', isActive);
           link.classList.toggle('font-medium', isActive);
           link.classList.toggle('text-[var(--text-muted)]', !isActive);
+        }
+      }
+
+      if (desktopActiveLink) {
+        const scrollContainer = desktopActiveLink.closest<HTMLElement>('[data-toc-scroll]');
+        if (scrollContainer) {
+          const containerRect = scrollContainer.getBoundingClientRect();
+          const linkRect = desktopActiveLink.getBoundingClientRect();
+          const topMargin = 24;
+          const bottomMargin = 24;
+          if (linkRect.top < containerRect.top + topMargin) {
+            scrollContainer.scrollTop -= containerRect.top + topMargin - linkRect.top;
+          } else if (linkRect.bottom > containerRect.bottom - bottomMargin) {
+            scrollContainer.scrollTop += linkRect.bottom - (containerRect.bottom - bottomMargin);
+          }
         }
       }
     }

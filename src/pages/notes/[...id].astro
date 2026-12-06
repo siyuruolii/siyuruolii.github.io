@@ -33,7 +33,8 @@ function formatDate(date: Date): string {
   bannerBadge="短记 / TIL"
   bannerSubtitle={`记录于 ${formatDate(note.data.pubDate)} · 约 ${readingMinutes} 分钟阅读`}
   bannerCompact={true}
-  showNowInSidebar={false}
+  showSidebar={false}
+  singleColumnClass="mx-auto max-w-4xl"
 >
   <article class="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
     <header
@@ -60,7 +61,7 @@ function formatDate(date: Date): string {
       }
     </header>
 
-    <div class="prose max-w-[68ch]" data-pagefind-body>
+    <div class="prose max-w-none" data-pagefind-body>
       <span class="sr-only" data-pagefind-meta="title">{note.data.title}</span>
       <Content />
     </div>

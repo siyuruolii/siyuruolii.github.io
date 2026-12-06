@@ -24,6 +24,8 @@ interface Props {
   showSidebar?: boolean;
   showNowInSidebar?: boolean;
   sidebarFirstOnMobile?: boolean;
+  wide?: boolean;
+  singleColumnClass?: string;
 }
 
 const {
@@ -40,6 +42,8 @@ const {
   showSidebar = true,
   showNowInSidebar = true,
   sidebarFirstOnMobile = false,
+  wide = false,
+  singleColumnClass = 'mx-auto max-w-3xl',
 } = Astro.props;
 
 const resolvedBannerTitle = bannerTitle ?? title ?? siteConfig.title;
@@ -100,14 +104,20 @@ const ogImageUrl = resolveOgImageUrl(siteOrigin, ogImage);
     </script>
   </head>
   <body>
-    <Header />
+    <Header wide={wide} />
     <Banner
       title={resolvedBannerTitle}
       subtitle={resolvedBannerSubtitle}
       badge={bannerBadge}
       compact={bannerCompact}
+      wide={wide}
     />
-    <main class="relative z-10 mx-auto -mt-5 w-full max-w-5xl flex-1 px-4 pb-12 sm:px-6 sm:pb-16">
+    <main
+      class:list={[
+        'relative z-10 mx-auto -mt-5 w-full flex-1 px-4 pb-12 sm:px-6 sm:pb-16',
+        wide ? 'max-w-[78rem] lg:px-8' : 'max-w-5xl',
+      ]}
+    >
       {
         showSidebar ? (
           <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
@@ -120,14 +130,16 @@ const ogImageUrl = resolveOgImageUrl(siteOrigin, ogImage);
               <slot />
             </div>
           </div>
-        ) : (
-          <div class="mx-auto max-w-3xl">
+        ) : singleColumnClass ? (
+          <div class={singleColumnClass}>
             <slot />
           </div>
+        ) : (
+          <slot />
         )
       }
     </main>
-    <Footer />
+    <Footer wide={wide} />
     <SearchModal />
     <MermaidHydrator />
   </body>
